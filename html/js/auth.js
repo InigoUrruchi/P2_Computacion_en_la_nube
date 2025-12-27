@@ -6,8 +6,8 @@ function iniciar_sesion(event) {
     fetch("/api/auth/login", {
         method: 'POST',
         headers: {
-            "accept": "/",
-            "content-type": "application/json"
+            "Accept": "application/json",
+            "Content-Type": "application/json"
         },
         body: JSON.stringify({ email: email, password: password })
     })
@@ -33,7 +33,7 @@ function registrar(event) {
     errores = false
 
     if (event) event.preventDefault()
-    user = document.getElementById("usuario").value
+    name = document.getElementById("usuario").value
     email = document.getElementById("email").value
     password = document.getElementById("contraseña").value
     confirmacion = document.getElementById("confirmacion").value
@@ -48,7 +48,7 @@ function registrar(event) {
         if (invalido) errores = true
     }
 
-    validar("usuario", !user);
+    validar("usuario", !name);
     validar("email", !validar_correo())
     validar("contraseña", password.length < 6)
     validar("confirmacion", password != confirmacion)
@@ -57,10 +57,10 @@ function registrar(event) {
         fetch("/api/users/register", {
             method: 'POST',
             headers: {
-                "accept": "/",
+                "accept": "application/json",
                 "content-type": "application/json"
             },
-            body: JSON.stringify({ username: user, email: email, password: password})
+            body: JSON.stringify({email: email, name: name, password: password})
         })
 
             .then(response => {
