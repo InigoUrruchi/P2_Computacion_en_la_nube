@@ -25,7 +25,7 @@ function iniciar_sesion(event) {
             localStorage.setItem("user", data.name)
             console.log(localStorage)
 
-            window.location.href = "productos.html"
+            window.location.href = "estadisticas.html"
         })
 }
 
