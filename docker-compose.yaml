@@ -1,14 +1,14 @@
-version: "3"
 services:
   web-api:
     build: ./backend
     container_name: fastapi
     volumes:
       - ./backend:/app
+    working_dir: /app
     networks:
       - network_1
     restart: always
-    command: uvicorn main:app --host 0.0.0.0 --port 8000
+    command: uvicorn main:app --host 0.0.0.0 --port 8000 --reload
 
   nginx:
     image: nginx:latest
@@ -22,6 +22,14 @@ services:
       - web-api
     networks:
       - network_1
+    
+  mqtt:
+    build: ./mqtt_data
+    container_name: mqtt_docker
+    working_dir: /usr/src/app
+    networks:
+      - network_1
+    restart: always
 
 networks:
   network_1:

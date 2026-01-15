@@ -25,7 +25,7 @@ function iniciar_sesion(event) {
             localStorage.setItem("user", data.name)
             console.log(localStorage)
 
-            window.location.href = "productos.html"
+            window.location.href = "estadisticas.html"
         })
 }
 
@@ -67,6 +67,8 @@ function registrar(event) {
                 if (!response.ok) {
                     throw console.log("Error en la petición: " + response.message)
                 }
+                else
+                    window.location.href = "login.html"
                 return response.json()
             })
     }
