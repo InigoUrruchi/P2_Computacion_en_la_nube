@@ -16,6 +16,10 @@ def store_sensor_readings(item: SensorsPayload, db: Session = Depends(get_db)):
     return save_sensors_data(item, db)
 
 @router.get("/sensors/{sensor_id}/")
-def obtain_sensor_data(sensor_id: str, start_time: datetime = None, db: Session = Depends(get_db)):
+def obtain_sensor_data(sensor_id: str, start_time: datetime = None, db: Session = Depends(get_db), auth = Depends(require_token)):
 
     return get_sensor_data_from_timestamp(Sensor, sensor_id, start_time, db)
+
+@router.get("/sensors/")
+def obtain_sensors_IDs(db: Session = Depends(get_db), auth = Depends(require_token)):
+    return get_sensors_IDs(Sensor, db)
