@@ -41,3 +41,10 @@ def get_sensor_data_from_timestamp(model, sensor_id, timestamp, db:Session):
                 .all()
         
     return data
+
+def get_sensors_IDs(model, db:Session):
+    """
+    Devuelve los IDs de los sensores distintos en la base de datos
+    """
+    sensor_ids = db.query(model.sensor_id).distinct().all()
+    return [sensor_id[0] for sensor_id in sensor_ids]
