@@ -30,20 +30,20 @@
 
 </head>
 
-<body onload="cargar_estadisticas()">
-
+<body onload="seleccionar_sensores()">
     <div id="contenedor_principal" class="d-flex">
         <div id="navbar-container"></div>
         <div class="w-100 d-flex flex-column">
-            <div class="contenedor_grafica">
-                <canvas id="grafica" class ="grafica_ventas"></canvas>
+            <div class="w-50 mx-auto">
+                <select id = "select_sensores" class="form-select">
+                </select>
             </div>
-
-            <div id="map" class="mapa_estadisticas"></div>
+            <div class="contenedor_grafica">
+                <canvas id="grafica" class="grafica_ventas"></canvas>
+            </div>
         </div>
 
     </div>
 
     <script src="/js/main.js"></script>
-
 </body>

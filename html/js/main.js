@@ -5,10 +5,12 @@ window.addEventListener("DOMContentLoaded", () => {
             document.getElementById("navbar-container").innerHTML = html;
         })
 });
+let chart = null
 function cargar_estadisticas() {
-    sensor_id = localStorage.getItem("sensor_id")
     token = localStorage.getItem("token")
-    fetch(`/api/${sensor_id}`, {
+    sensor_id = document.getElementById("select_sensores").value
+    console.log(sensor_id)
+    fetch(`/api/sensors/${sensor_id}`, {
         method: 'GET',
         headers: {
             "accept": "/",
@@ -18,42 +20,52 @@ function cargar_estadisticas() {
         .then(response => response.json())
 
         .then(data => {
-            productos_vendidos = data.filter(producto => producto.state == "Comprado").length;
-            productos_no_vendidos = data.filter(producto => producto.state == "En venta").length;
+            valores = data.map(d => d.value)
+            tiempos = data.map(d => d.timestamp)
 
             const grafica = document.getElementById('grafica').getContext('2d');
 
-                grafica = new Chart(grafica, {
-                type: 'bar', // también puede ser 'pie' o 'doughnut'
+            // Destruir la gráfica anterior si existe
+            if (chart) chart.destroy();
+
+            chart = new Chart(grafica, {
+                type: 'line',
                 data: {
-                    labels: ['Vendidos', 'No vendidos'],
+                    labels: tiempos,
                     datasets: [{
-                        label: 'Cantidad de productos',
-                        data: [productos_vendidos, productos_no_vendidos],
+                        label: sensor_id,
+                        data: valores,
                         backgroundColor: [
-                            'rgba(54, 162, 235, 0.6)',
-                            'rgba(255, 136, 0, 1)'
+                            'rgba(54, 162, 235, 1)'
                         ],
                         borderColor: [
                             'rgba(54, 162, 235, 1)',
-                            'rgba(255, 179, 0, 1)'
                         ],
                         borderWidth: 1
+
                     }]
                 },
                 options: {
                     responsive: true,
                     maintainAspectRatio: false,
                     scales: {
+                        x: { title: {
+                                display: true,
+                                text: 'Tiempo'
+                            }
+                        },
                         y: {
                             beginAtZero: true
                         }
                     }
-                }
+                },
             });
         });
+}
 
-    fetch("/api/docs", {
+function seleccionar_sensores() {
+    token = localStorage.getItem("token")
+    fetch("/api/sensors/", {
         method: 'GET',
         headers: {
             "accept": "/",
@@ -62,36 +74,15 @@ function cargar_estadisticas() {
     })
         .then(response => response.json())
         .then(data => {
-            if (data) {
-                const map = new ol.Map({
-                    target: 'map',
-                    layers: [
-                        new ol.layer.Tile({ source: new ol.source.OSM() })
-                    ],
-                    view: new ol.View({
-                        center: ol.proj.fromLonLat([-3.70256, 40.4165]),
-                        zoom: 2
-                    })
-                });
-
-                // Añadir marcadores
-        data.forEach(usuario => {
-            if (usuario.latitude !== undefined && usuario.longitude !== undefined) {
-                const pin = document.createElement('i');
-                pin.className = 'pin fa-solid fa-map-pin';
-                pin.style.color = "#f50f4c";
-                pin.title = usuario.email || "";
-
-                const marker = new ol.Overlay({
-                    position: ol.proj.fromLonLat([usuario.longitude, usuario.latitude]),
-                    positioning: 'bottom-center',
-                    element: pin,
-                    stopEvent: false
-                });
-
-                map.addOverlay(marker);
-            }
-        });
-    }
-})
+            sensores = data;
+            localStorage.setItem("sensores", JSON.stringify(sensores))
+            select = document.getElementById("select_sensores")
+            select.addEventListener("change", cargar_estadisticas)
+            sensores.forEach(sensor => {
+                option = document.createElement("option")
+                option.value = sensor
+                option.textContent = sensor
+                select.appendChild(option)
+            })
+        })
 }
