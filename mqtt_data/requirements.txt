@@ -3,3 +3,4 @@ docker
 paho_mqtt
 cryptography
 meshtastic
+boto3

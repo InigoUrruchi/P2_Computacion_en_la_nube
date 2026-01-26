@@ -25,6 +25,8 @@ services:
     
   mqtt:
     build: ./mqtt_data
+    volumes:
+      - ./mqtt_data/CSV:/usr/src/app/CSV
     container_name: mqtt_docker
     working_dir: /usr/src/app
     depends_on:

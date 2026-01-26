@@ -1,7 +1,8 @@
 import json
 import paho.mqtt.client as mqtt
 from datetime import datetime
-from data_request import Requester
+from sensor_data import SaveSensorData
+
 class mqtt_client(mqtt.Client):
 
     def __init__(self):
@@ -11,7 +12,7 @@ class mqtt_client(mqtt.Client):
         self.PORT = 1883  # Puerto del broker MQTT
         self.TOPICS = ["sensor/data/sen55", "sensor/data/gas_sensor"]  # Temas a los que se suscribirá el cliente
 
-        self.data_request = Requester()
+        self.sensor_data_saver = SaveSensorData()
 
     # Callback cuando se establece la conexión con el broker
     def on_connect(self,client, userdata, flags, rc):
@@ -33,11 +34,11 @@ class mqtt_client(mqtt.Client):
             # Decodificar y convertir el mensaje de JSON a diccionario
             payload = json.loads(msg.payload.decode("utf-8"))
             data = json.dumps(payload, indent=4) # Mostrar el mensaje formateado
-            if self.data_request:
-                self.data_request.add_data(payload)
-
+            if self.sensor_data_saver:
+                self.sensor_data_saver.save_sensor_data(payload)
+                self.sensor_data_saver.add_data(payload)
             print(data)
-
+            
         except json.JSONDecodeError as e:
             print(f"Error decodificando JSON: {e}")
 

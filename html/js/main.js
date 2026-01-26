@@ -6,17 +6,29 @@ window.addEventListener("DOMContentLoaded", () => {
         })
 });
 let chart = null
+
 function cargar_estadisticas() {
     token = localStorage.getItem("token")
     sensor_id = document.getElementById("select_sensores").value
-    console.log(sensor_id)
-    fetch(`/api/sensors/${sensor_id}`, {
+    start_date = document.getElementById("fecha").value
+    start_hour = document.getElementById("hora").value
+    timestamp_start = `${start_date}T${start_hour}:00.00000Z`
+
+    let url = `/api/sensors/${sensor_id}/`;
+
+    if (start_date && start_hour) {
+        const localDate = new Date(`${start_date}T${start_hour}`);
+        const timestamp_start = localDate.toISOString();
+        url += `?start_time=${encodeURIComponent(timestamp_start)}`;
+    }
+    fetch(url, {
         method: 'GET',
         headers: {
             "accept": "/",
             "Authorization": `Bearer ${token}`,
         },
     })
+
         .then(response => response.json())
 
         .then(data => {
@@ -49,7 +61,8 @@ function cargar_estadisticas() {
                     responsive: true,
                     maintainAspectRatio: false,
                     scales: {
-                        x: { title: {
+                        x: {
+                            title: {
                                 display: true,
                                 text: 'Tiempo'
                             }
@@ -77,7 +90,11 @@ function seleccionar_sensores() {
             sensores = data;
             localStorage.setItem("sensores", JSON.stringify(sensores))
             select = document.getElementById("select_sensores")
+            start_date = document.getElementById("fecha")
+            start_hour = document.getElementById("hora")
             select.addEventListener("change", cargar_estadisticas)
+            start_date.addEventListener("change", cargar_estadisticas)
+            start_hour.addEventListener("change", cargar_estadisticas)
             sensores.forEach(sensor => {
                 option = document.createElement("option")
                 option.value = sensor

@@ -12,7 +12,7 @@ router = APIRouter(
 
 
 @router.post("/sensors/data")
-def store_sensor_readings(item: SensorsPayload, db: Session = Depends(get_db)):
+def store_sensor_readings(item: SensorsPayload, db: Session = Depends(get_db), auth = Depends(require_token)):
     return save_sensors_data(item, db)
 
 @router.get("/sensors/{sensor_id}/")

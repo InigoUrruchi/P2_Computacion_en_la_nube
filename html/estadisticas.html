@@ -34,9 +34,17 @@
     <div id="contenedor_principal" class="d-flex">
         <div id="navbar-container"></div>
         <div class="w-100 d-flex flex-column">
-            <div class="w-50 mx-auto">
-                <select id = "select_sensores" class="form-select">
+            <div class="w-50 mx-auto my-3">
+                <select id="select_sensores" class="form-select">
                 </select>
+            </div>
+            <div class="row w-50 mx-auto my-3">
+                <div class="col">
+                    <input type="date" class="form-control" id="fecha" placeholder="Fecha inicio">
+                </div>
+                <div class="col">
+                    <input type="time" class="form-control" id="hora" placeholder="Fecha fin">
+                </div>
             </div>
             <div class="contenedor_grafica">
                 <canvas id="grafica" class="grafica_ventas"></canvas>
