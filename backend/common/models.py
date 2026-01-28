@@ -23,3 +23,9 @@ class Sensor(Base):
     __table_args__ = (
         Index("sensor_data_timestamp", "timestamp"),
     )
+
+class Iot(Base):
+    __tablename__ = "iot_messages"
+    
+    id = Column(Integer, primary_key=True, index=True)
+    message = Column(String, index=True)

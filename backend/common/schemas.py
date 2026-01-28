@@ -19,4 +19,5 @@ class UserLoginResponse(BaseModel):
     name: str
     access_token: str
 
-
+class ReciveIotMessage(BaseModel):
+    message: str

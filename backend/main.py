@@ -6,6 +6,7 @@ from users.routers import router as users_router
 from auth.service import require_token
 from auth.routers import router as auth_router
 from sensors.routers import router as sensors_router
+from iot.routers import router as iot_router
 from fastapi.middleware.cors import CORSMiddleware
 
 # Iniciar API
@@ -31,6 +32,7 @@ app.add_middleware(
 app.include_router(users_router)
 app.include_router(auth_router)
 app.include_router(sensors_router)
+app.include_router(iot_router)
 
 # Schema
 class Item(BaseModel):
