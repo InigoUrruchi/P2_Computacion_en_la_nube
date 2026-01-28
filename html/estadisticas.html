@@ -30,7 +30,7 @@
 
 </head>
 
-<body onload="seleccionar_sensores()">
+<body onload="init()">
     <div id="contenedor_principal" class="d-flex">
         <div id="navbar-container"></div>
         <div class="w-100 d-flex flex-column">
@@ -48,6 +48,14 @@
             </div>
             <div class="contenedor_grafica">
                 <canvas id="grafica" class="grafica_ventas"></canvas>
+            </div>
+            <div class="text-center" style="margin-top: 25px;">
+                <!-- Título fuera del cuadro con scroll -->
+                <h1>MENSAJES IOT</h1>
+
+                <!-- Contenedor centrado con scroll interno y fondo diferente -->
+                <div id="mensajes_iot" class="mx-auto border p-4 w-50 overflow-y-auto" style="max-height: 300px; color:white; background-color: gray">
+                </div>
             </div>
         </div>
 

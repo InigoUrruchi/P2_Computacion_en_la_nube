@@ -17,9 +17,9 @@ async def receive_iot_message(item: ReciveIotMessage, db: Session = Depends(get_
     return {"status": "Message received"}
 
 @router.get("/iot/messages/")
-async def get_iot_messages(limit: int = 10, db: Session = Depends(get_db)):
+async def get_iot_messages(db: Session = Depends(get_db)):
     """
     Endpoint para obtener mensajes IoT almacenados en la base de datos.
     """
-    messages = get_iot_messages_service(limit, db)
+    messages = get_iot_messages_service(db)
     return messages

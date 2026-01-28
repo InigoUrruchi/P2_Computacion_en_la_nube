@@ -20,9 +20,9 @@ def receive_iot_message_service(item: ReciveIotMessage, db: Session) -> Iot:
     except IntegrityError:
         raise HTTPException(status_code=400, detail="Error al almacenar el mensaje IoT")
 
-def get_iot_messages_service(limit: int, db: Session) -> list[Iot]:
+def get_iot_messages_service(db: Session) -> list[Iot]:
     """
     Obtiene mensajes IoT almacenados en la base de datos.
     """
-    messages = db.query(Iot).limit(limit).all()
-    return messages
+    message = db.query(Iot).order_by(Iot.id.desc()).first()
+    return message

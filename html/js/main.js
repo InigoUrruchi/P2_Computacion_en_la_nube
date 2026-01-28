@@ -7,6 +7,12 @@ window.addEventListener("DOMContentLoaded", () => {
 });
 let chart = null
 
+function init() {
+    seleccionar_sensores()
+    cargar_mensajes_iot
+    setInterval(cargar_mensajes_iot, 5000);
+}
+
 function cargar_estadisticas() {
     token = localStorage.getItem("token")
     sensor_id = document.getElementById("select_sensores").value
@@ -103,3 +109,27 @@ function seleccionar_sensores() {
             })
         })
 }
+
+old_id = null
+
+function cargar_mensajes_iot() {
+    fetch("http://13.36.227.147/api/iot/messages/", {
+        method: "GET",
+        headers: {"accept": "/"}
+    })
+    .then( response => response.json())
+    .then(data => {
+        mensaje =  data;
+        console.log(mensaje)
+        contenedor_mensajes = document.getElementById("mensajes_iot")
+        p = document.createElement("p")
+        id = mensaje.id
+        if (id !== old_id) {
+            p = document.createElement("p")
+            p.innerHTML=mensaje.message
+            contenedor_mensajes.appendChild(p)
+        }
+        old_id = id
+        })
+    }
+

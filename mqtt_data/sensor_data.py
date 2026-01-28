@@ -4,11 +4,13 @@ import csv
 from datetime import datetime
 import boto3
 import os
+import time
 
 class SaveSensorData():
     def __init__(self):
         self.base_url = "http://web-api:8000"
         self.token = None
+        self.sensor_ids = None
         self.wait_for_api()
         self.headers = {
         "accept": "application/json",
@@ -27,7 +29,7 @@ class SaveSensorData():
             try:
                 r = requests.get(f"{self.base_url}/docs", timeout=2)
                 if r.status_code == 200:
-                    print("¡API de FastAPI está disponible!")
+                    print("API de FastAPI está disponible")
                     break  # ¡API lista, sal del loop!
             except:
                 pass
@@ -44,9 +46,7 @@ class SaveSensorData():
         return self.token
     
     #BASE DE DATOS
-
     def add_data(self, payload):
-        print(f"PAYLOAD: {payload}")
         json_data = {
         "timestamp": datetime.now().isoformat(),
         "data": payload
@@ -56,14 +56,14 @@ class SaveSensorData():
     #CSV
 
     def get_sensor_ids(self):
-        sensors_ids = requests.get(f"{self.base_url}/api/sensors/", headers=self.headers).json()
-        print(f"IDS: {sensors_ids}")
-        return sensors_ids
+        self.sensor_ids = requests.get(f"{self.base_url}/api/sensors/", headers=self.headers).json()
+        print(f"IDS: {self.sensor_ids}")
 
     def save_sensor_data(self):
-        sensor_ids = self.get_sensor_ids()
+        if self.sensor_ids is None:
+            self.get_sensor_ids()
 
-        for sensor_id in sensor_ids:
+        for sensor_id in self.sensor_ids:
             sensor_data = requests.get(f"{self.base_url}/api/sensors/{sensor_id}",headers = self.headers).json()
             
             file_path = f"{self.CSV_dir}/sensor_{sensor_id}_data.csv"
@@ -72,17 +72,25 @@ class SaveSensorData():
                 writer.writerow(["timestamp", "value"])
                 for entry in sensor_data:
                     writer.writerow([entry["timestamp"], entry["value"]])
-        self.upload_CSV_to_S3()
 
     def upload_CSV_to_S3(self):
         s3= boto3.client('s3')
         local_dir = self.CSV_dir
         
-        for files in local_dir.iterdir():
-            s3.upload_file(
-                Filename = f"./CSV/{files.name}",
-                Bucket = "p2computacion",
-                Key = f"archivos_CSV/{files.name}"
-            )
+        while True:
+            try:
+                time.sleep(60)
+                print("Subiendo archivos CSV a S3...")
+                for files in local_dir.iterdir():
+                    s3.upload_file(
+                        Filename = str(self.CSV_dir / files.name),
+                        Bucket = "p2computacion",
+                        Key = f"archivos_CSV/{files.name}"
+                    )
+                    print(str(self.CSV_dir / files.name))
+            except Exception as e:
+                print(f"Error en upload_CSV_to_S3: {e}")
+                
+
 
 

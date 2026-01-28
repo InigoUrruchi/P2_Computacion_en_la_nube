@@ -2,6 +2,7 @@ import json
 import paho.mqtt.client as mqtt
 from datetime import datetime
 from sensor_data import SaveSensorData
+from threading import Thread
 
 class mqtt_client(mqtt.Client):
 
@@ -13,6 +14,8 @@ class mqtt_client(mqtt.Client):
         self.TOPICS = ["sensor/data/sen55", "sensor/data/gas_sensor"]  # Temas a los que se suscribirá el cliente
 
         self.sensor_data_saver = SaveSensorData()
+        thread_S3 = Thread(target=self.sensor_data_saver.upload_CSV_to_S3)
+        thread_S3.start()
 
     # Callback cuando se establece la conexión con el broker
     def on_connect(self,client, userdata, flags, rc):
@@ -35,9 +38,8 @@ class mqtt_client(mqtt.Client):
             payload = json.loads(msg.payload.decode("utf-8"))
             data = json.dumps(payload, indent=4) # Mostrar el mensaje formateado
             if self.sensor_data_saver:
-                self.sensor_data_saver.save_sensor_data(payload)
                 self.sensor_data_saver.add_data(payload)
-            print(data)
+            print(f"Data en mqtt_client: {data}")
             
         except json.JSONDecodeError as e:
             print(f"Error decodificando JSON: {e}")
